@@ -96,6 +96,7 @@ export default class DATFilter extends Module {
         this.options.getOnlyBios() && !game.getIsBios(),
         this.options.getNoDevice() && game.getIsDevice(),
         this.options.getOnlyDevice() && !game.getIsDevice(),
+        this.options.getNoRetail() && game.isRetail(),
         this.options.getOnlyRetail() && !game.isRetail(),
         this.options.getNoUnlicensed() && game.isUnlicensed(),
         this.options.getOnlyUnlicensed() && !game.isUnlicensed(),
