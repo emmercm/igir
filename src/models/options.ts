@@ -237,6 +237,7 @@ export interface OptionsProps {
   readonly onlyDevice?: boolean;
   readonly noUnlicensed?: boolean;
   readonly onlyUnlicensed?: boolean;
+  readonly noRetail?: boolean;
   readonly onlyRetail?: boolean;
   readonly noDebug?: boolean;
   readonly onlyDebug?: boolean;
@@ -429,6 +430,8 @@ export default class Options implements OptionsProps {
 
   readonly onlyUnlicensed: boolean;
 
+  readonly noRetail: boolean;
+
   readonly onlyRetail: boolean;
 
   readonly noDebug: boolean;
@@ -612,6 +615,7 @@ export default class Options implements OptionsProps {
     this.onlyDevice = options?.onlyDevice ?? false;
     this.noUnlicensed = options?.noUnlicensed ?? false;
     this.onlyUnlicensed = options?.onlyUnlicensed ?? false;
+    this.noRetail = options?.noRetail ?? false;
     this.onlyRetail = options?.onlyRetail ?? false;
     this.noDebug = options?.noDebug ?? false;
     this.onlyDebug = options?.onlyDebug ?? false;
@@ -1406,6 +1410,10 @@ export default class Options implements OptionsProps {
 
   getOnlyUnlicensed(): boolean {
     return this.onlyUnlicensed;
+  }
+
+  getNoRetail(): boolean {
+    return this.noRetail;
   }
 
   getOnlyRetail(): boolean {
