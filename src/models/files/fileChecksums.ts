@@ -72,8 +72,7 @@ export default {
   ): Promise<ChecksumPropsWithSize> {
     // Not calculating any checksums, do nothing
     if (!checksumBitmask) {
-      // The readable is left un-drained and un-destroyed because destroying tar's minipass entry
-      // fails its parser on the next write, which Node.js then can't destroy, crashing the process.
+      // The readable is left un-drained and un-destroyed, its owner is responsible for it
       return {};
     }
 
