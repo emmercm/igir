@@ -151,6 +151,7 @@ jobs:
             # Install the same (baseline on x64) Bun build as other OSes, because 'bun compile'
             # can only target the Bun build that's running it
             curl --fail --silent --show-error --location "${BUN_URI}" --output /tmp/bun.zip
+            mkdir --parents "${HOME}/.bun/bin"
             unzip -j /tmp/bun.zip -d "${HOME}/.bun/bin"
             export PATH="${HOME}/.bun/bin:$PATH"
             bun --version
