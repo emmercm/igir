@@ -124,7 +124,6 @@ jobs:
         run: |
           set -x
           echo "VOLTA_NODE=$(jq --raw-output '.volta.node' package.json)" >> "${GITHUB_OUTPUT}"
-          echo "BUN_VERSION=$(cat .bun-version)" >> "${GITHUB_OUTPUT}"
 
           DOCKER_ARCH=${{ matrix.docker_arch }}
           DOCKER_ARCH=${DOCKER_ARCH/linux\//}
@@ -142,15 +141,19 @@ jobs:
           options: |
             --platform ${{ matrix.docker_arch }}
             --volume ${{ github.workspace }}:/build
-            --env BUN_VERSION=${{ steps.linux-vars.outputs.BUN_VERSION }}
+            --env BUN_URI=${{ steps.bun-uri.outputs.BUN_URI }}
             --workdir /build
           run: |
             set -euo pipefail
             set -x
             uname -a
 
-            curl -fsSL https://bun.com/install | bash -s "bun-v${BUN_VERSION}"
+            # Install the same (baseline on x64) Bun build as other OSes, because 'bun compile'
+            # can only target the Bun build that's running it
+            curl --fail --silent --show-error --location "${BUN_URI}" --output /tmp/bun.zip
+            unzip -j /tmp/bun.zip -d "${HOME}/.bun/bin"
             export PATH="${HOME}/.bun/bin:$PATH"
+            bun --version
 
             # Compile the executable, then verify Node-vs-binary output parity
             npm ci --foreground-scripts
