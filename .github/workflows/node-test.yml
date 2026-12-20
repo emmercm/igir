@@ -50,6 +50,7 @@ jobs:
               - 'index.ts'
               - 'package*.json'
               - 'tsconfig.json'
+              - 'tsconfig.bun.json'
               - 'vitest.config.ts'
             should-delete-prebuilds:
               - '.github/actions/checkout-submodules/**'
