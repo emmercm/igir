@@ -46,7 +46,11 @@ export default eslintConfig.defineConfig([
   {
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        projectService: {
+          // Excluded from tsconfig.json so Bun's globals don't leak into Node.js code
+          allowDefaultProject: ['scripts/compile.ts'],
+          defaultProject: 'tsconfig.bun.json',
+        },
         tsconfigRootDir: __dirname,
       },
     },
@@ -139,7 +143,11 @@ export default eslintConfig.defineConfig([
     languageOptions: {
       parser: tsParser,
       parserOptions: {
-        projectService: true,
+        projectService: {
+          // Excluded from tsconfig.json so Bun's globals don't leak into Node.js code
+          allowDefaultProject: ['scripts/compile.ts'],
+          defaultProject: 'tsconfig.bun.json',
+        },
         tsconfigRootDir: __dirname,
       },
       sourceType: 'module',
@@ -222,8 +230,11 @@ export default eslintConfig.defineConfig([
       // ********** Recommended Overrides **********
 
       // ***** unicorn:recommended *****
+      'unicorn/prefer-array-from-async': 'off', // TODO(cemmer): Array.fromAsync() requires ES2026 target
       // Superseded by other rules
       'unicorn/no-this-outside-of-class': 'off', // made safe by @typescript-eslint/unbound-method
+      // Increase strictness
+      'unicorn/no-immediate-mutation': ['error', { checkConditionals: true }],
       // Fixes
       'unicorn/prefer-at': [
         'error',
@@ -250,7 +261,7 @@ export default eslintConfig.defineConfig([
       'unicorn/no-await-expression-member': 'off',
       'unicorn/no-break-in-nested-loop': 'off', // unicorn/no-duplicate-loops + unicorn/prefer-continue encourage this
       'unicorn/no-hex-escape': 'off',
-      'unicorn/no-immediate-mutation': 'off', // TODO(cemmer): checkConditionals:true with v76
+      'unicorn/no-magic-escape-sequences': 'off', // naming escape sequences hurts readability, inline is clearer
       'unicorn/no-unreadable-new-expression': 'off',
       'unicorn/no-useless-undefined': 'off',
       'unicorn/prefer-combined-guards': 'off',
@@ -261,6 +272,7 @@ export default eslintConfig.defineConfig([
       'unicorn/prefer-type-error': 'off',
       'unicorn/single-line-block-comment-style': ['error', 'single-line'],
       // Overly broad rules with too many false positives 😡
+      'unicorn/no-array-reverse': 'off', // TODO(cemmer): https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4109
       'unicorn/no-unsafe-string-replacement': 'off', // doesn't curly braces in regex search
       'unicorn/prefer-await': 'off', // doesn't check if the call site is in an async context
       'unicorn/prefer-https': 'off', // comments can't be excluded
