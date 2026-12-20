@@ -1,13 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type stream from 'node:stream';
+import stream from 'node:stream';
 
 import * as tar from 'tar';
 
-import IgirException from '../../../exceptions/igirException.js';
 import Defaults from '../../../globals/defaults.js';
-import type { FsReadCallback } from '../../../streams/fsReadTransform.js';
-import FsUtil from '../../../utils/fsUtil.js';
+import FsReadTransform, { type FsReadCallback } from '../../../streams/fsReadTransform.js';
 import FileChecksums from '../fileChecksums.js';
 import type { ArchiveEntryRef } from './archive.js';
 import Archive from './archive.js';
@@ -59,55 +57,39 @@ export default class Tar extends Archive {
     checksumBitmask: number,
     callback?: FsReadCallback,
   ): Promise<ArchiveEntry<this>[]> {
-    const archiveEntryPromises: Promise<ArchiveEntry<this>>[] = [];
+    const archiveEntries: ArchiveEntry<this>[] = [];
 
     // WARN(cemmer): entries in tar archives don't have headers, the entire file has to be read to
-    // calculate the CRCs, so the CRC32 is always recalculated regardless of _forceChecksumCalculation
-    let errorMessage: string | undefined;
-    const writeStream = new tar.Parser({
-      onwarn: (code, message): void => {
-        errorMessage = `${code}: ${message}`;
-      },
-    });
-    const readStream = fs.createReadStream(this.getFilePath(), {
-      highWaterMark: Defaults.FILE_READING_CHUNK_SIZE,
-    });
+    // calculate the CRCs, so the CRC32 is always recalculated regardless of shouldForceChecksumCalculation
     // TODO(cemmer): callback() with the sum of uncompressed file sizes
     let overallProgress = 0;
 
-    // Constructed before the 'entry' listener below so that a failure reading any one entry can
-    // reject it, rather than the rejection having nowhere to go
-    let rejectParsed: (reason: unknown) => void;
-    // Wait for the tar file to be closed
-    const parsed = new Promise<void>((resolve, reject) => {
-      rejectParsed = reject;
-      writeStream.on('end', resolve);
-      readStream.on('error', reject);
-      writeStream.on('error', reject);
-    });
-
-    // Note: entries are read sequentially, so entry streams need to be fully read or resumed
-    writeStream.on('entry', (entry: tar.ReadEntry) => {
-      // The promise is pushed rather than awaited in the listener: an async listener has nowhere
-      // to put a rejection, and throwing before entry.resume() below stalls the parser forever
-      const archiveEntryPromise = (async (): Promise<ArchiveEntry<this>> => {
+    // Note: entries are read sequentially, and an entry's body is skipped once onEntry() returns, so
+    // each body has to be fully hashed before then. list() releases its reader (and the file handle
+    // and decompressor) whether onEntry() finishes or throws.
+    await tar.list({
+      file: this.getFilePath(),
+      maxReadSize: Defaults.FILE_READING_CHUNK_SIZE,
+      // Reject a damaged archive, or a file that isn't a tar at all
+      strict: true,
+      // ROM archives are trusted input that can legitimately be very compressible
+      maxDecompressionRatio: Infinity,
+      onEntry: async (entry): Promise<void> => {
         let lastProgress = 0;
-        try {
-          const checksums = await FileChecksums.hashStream(
-            // NOTE(cemmer): minipass is 99% stream.Stream-compatible, and I don't want to
-            // introduce it and its types into the project just for this single line of code
-            entry as unknown as stream.Readable,
-            checksumBitmask,
-            (progress) => {
-              overallProgress = overallProgress - lastProgress + progress;
-              if (callback) {
-                callback(overallProgress);
-              }
-              lastProgress = progress;
-            },
-          );
+        const checksums = await FileChecksums.hashStream(
+          stream.Readable.from(entry.body, { objectMode: false }),
+          checksumBitmask,
+          (progress) => {
+            overallProgress = overallProgress - lastProgress + progress;
+            if (callback) {
+              callback(overallProgress);
+            }
+            lastProgress = progress;
+          },
+        );
 
-          return await ArchiveEntry.entryOf(
+        archiveEntries.push(
+          await ArchiveEntry.entryOf(
             {
               archive: this,
               entryPath: entry.path,
@@ -115,62 +97,51 @@ export default class Tar extends Archive {
               ...checksums,
             },
             checksumBitmask,
-          );
-        } finally {
-          // In case we didn't need to read the stream for hashes, resume the file reading
-          entry.resume();
-        }
-      })();
-      void archiveEntryPromise.catch(rejectParsed);
-      archiveEntryPromises.push(archiveEntryPromise);
+          ),
+        );
+      },
     });
 
-    readStream.pipe(writeStream);
-
-    try {
-      await parsed;
-
-      // Without `strict`, tar routes a recoverable problem to onwarn() above and never emits
-      // 'error', so `parsed` resolves as if the archive were fine. Throwing the collected message
-      // is what gets it to the caller.
-      if (errorMessage) {
-        throw new Error(errorMessage);
-      }
-
-      return await Promise.all(archiveEntryPromises);
-    } catch (error) {
-      // abort() is what nerfs and destroys the parser's decompressor, whose zlib binding
-      // readStream.destroy() below leaves open because pipe() doesn't propagate destroy()
-      // downstream. It emits 'error', which the already-finished `parsed` above ignores.
-      writeStream.abort(error instanceof Error ? error : new Error(String(error)));
-      throw error;
-    } finally {
-      readStream.destroy();
-    }
+    return archiveEntries;
   }
 
   /**
-   * Extract the named entry from the tar archive to the given file path.
+   * Extract the requested entry from the tar archive to the given file path. If the archive holds
+   * more than one entry with that path, then the first one is extracted.
    */
   async extractEntryToFile(
     { entryPath }: ArchiveEntryRef,
     extractedFilePath: string,
+    callback?: FsReadCallback,
   ): Promise<void> {
-    await tar.extract(
+    const tarEntryPath = entryPath.replaceAll('\\', '/');
+    let isExtracted = false;
+
+    await tar.list(
       {
         file: this.getFilePath(),
-        cwd: path.dirname(extractedFilePath),
+        maxReadSize: Defaults.FILE_READING_CHUNK_SIZE,
+        // Also rejects when no entry matches the path listed below
         strict: true,
-        filter: (_, stat) => {
-          // @ts-expect-error the type is wrong: https://github.com/isaacs/node-tar/issues/357#issuecomment-1416806436
-          stat.path = path.basename(extractedFilePath);
-          return true;
+        // ROM archives are trusted input that can legitimately be very compressible
+        maxDecompressionRatio: Infinity,
+        // Only the first entry with the exact path
+        filter: (pathInArchive) => !isExtracted && pathInArchive === tarEntryPath,
+        onEntry: async (entry): Promise<void> => {
+          isExtracted = true;
+          const readable = stream.Readable.from(entry.body, { objectMode: false });
+          if (callback) {
+            await stream.promises.pipeline(
+              readable,
+              new FsReadTransform(callback),
+              fs.createWriteStream(extractedFilePath),
+            );
+          } else {
+            await stream.promises.pipeline(readable, fs.createWriteStream(extractedFilePath));
+          }
         },
       },
-      [entryPath.replaceAll('\\', '/')],
+      [tarEntryPath],
     );
-    if (!(await FsUtil.exists(extractedFilePath))) {
-      throw new IgirException(`didn't find extracted file '${entryPath}'`);
-    }
   }
 }

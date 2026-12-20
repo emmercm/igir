@@ -93,7 +93,7 @@
     "semver": "7.8.6",
     "simple-statistics": "8.0.0",
     "strip-ansi": "7.2.0",
-    "tar": "7.5.23",
+    "tar": "8.1.8",
     "terminal-link": "5.0.0",
     "terminal-size": "4.0.1",
     "trash": "10.1.1",
@@ -101,7 +101,7 @@
     "which": "7.0.0",
     "wrap-ansi": "10.0.2",
     "xml2js": "0.6.2",
-    "yargs": "18.2.0"
+    "yargs": "18.2.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -113,34 +113,34 @@
     "@types/which": "3.0.4",
     "@types/xml2js": "0.4.14",
     "@types/yargs": "17.0.35",
-    "@typescript-eslint/eslint-plugin": "8.74.0",
-    "@typescript-eslint/parser": "8.74.0",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
     "@vitest/coverage-v8": "5.1.1",
     "@vitest/eslint-plugin": "1.6.28",
     "ajv": "8.20.0",
     "auto-changelog": "2.7.0",
     "emnapi": "1.11.3",
     "esbuild": "0.28.2",
-    "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-jsdoc": "65.5.3",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-jsdoc": "65.7.4",
     "eslint-plugin-prettier": "5.5.7",
     "eslint-plugin-simple-import-sort": "14.0.0",
     "eslint-plugin-unicorn": "80.0.0",
     "globals": "17.14.0",
     "node-addon-api": "8.9.2",
-    "node-gyp": "13.1.0",
+    "node-gyp": "13.2.0",
     "prebuildify": "6.0.1",
     "prettier": "3.10.1",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.75.0",
     "vitest": "5.1.1"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "volta": {
-    "node": "26.13.1"
+    "node": "26.15.0"
   }
 }
