@@ -106,7 +106,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/async": "3.2.26",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@types/micromatch": "4.0.10",
     "@types/node": "26.6.12",
     "@types/semver": "7.8.0",
