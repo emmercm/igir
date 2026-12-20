@@ -57,7 +57,7 @@ function formatScalar(value: string | number | boolean | undefined): string {
     return value ? 'true' : 'false';
   }
   if (typeof value === 'number') {
-    return Number.isFinite(value) ? value.toString() : `"${value.toString()}"`;
+    return Number.isFinite(value) ? String(value) : `"${String(value)}"`;
   }
   // Double-quoting via JSON is always a valid YAML scalar and keeps the output diff-stable.
   return JSON.stringify(value);
