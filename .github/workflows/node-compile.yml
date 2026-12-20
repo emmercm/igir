@@ -83,7 +83,10 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ env.ref }}
-      - uses: volta-cli/action@615a78f6c83e116339c53b94f3f82b4d6c0b7d18 # v5.0.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # Release builds are published, so they must never restore a (possibly poisoned) cache
+          cache: ${{ github.event_name == 'pull_request' }}
       # TODO(cemmer): Windows won't cross-compile (including using 'baseline'): https://github.com/oven-sh/bun/issues/28327
       - id: bun-uri
         shell: bash
@@ -124,7 +127,7 @@ jobs:
         if: ${{ startsWith(matrix.os, 'ubuntu') }}
         run: |
           set -x
-          echo "VOLTA_NODE=$(jq --raw-output '.volta.node' package.json)" >> "${GITHUB_OUTPUT}"
+          echo "NODE_VERSION=$(node --print 'process.versions.node')" >> "${GITHUB_OUTPUT}"
 
           DOCKER_ARCH=${{ matrix.docker_arch }}
           DOCKER_ARCH=${DOCKER_ARCH/linux\//}
@@ -137,7 +140,7 @@ jobs:
       - if: ${{ startsWith(matrix.os, 'ubuntu') }}
         uses: ./.github/actions/docker-run-action
         with:
-          image: node:${{ steps.linux-vars.outputs.VOLTA_NODE }}
+          image: node:${{ steps.linux-vars.outputs.NODE_VERSION }}
           shell: bash
           options: |
             --platform ${{ matrix.docker_arch }}
@@ -232,7 +235,9 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ env.ref }}
-      - uses: volta-cli/action@615a78f6c83e116339c53b94f3f82b4d6c0b7d18 # v5.0.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: false
       - run: npm ci
       - run: echo "NPM_PKG_VERSION=$(npm pkg get version | sed 's/"//g')" >> "${GITHUB_ENV}"
       # Download and update
