@@ -25,8 +25,7 @@ export default class UncompressedTransform extends stream.Transform {
       return;
     }
 
-    // eslint-disable-next-line unicorn/no-null
-    callback(null, chunk);
+    callback(undefined, chunk);
   }
 
   getSize(): number {

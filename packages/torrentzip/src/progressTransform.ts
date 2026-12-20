@@ -28,7 +28,6 @@ export default class ProgressTransform extends stream.Transform {
       this.progressCallback(this.progress);
     }
 
-    // eslint-disable-next-line unicorn/no-null
-    callback(null, chunk);
+    callback(undefined, chunk);
   }
 }

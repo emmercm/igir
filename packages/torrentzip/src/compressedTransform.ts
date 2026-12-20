@@ -17,8 +17,7 @@ export default class CompressedTransform extends stream.Transform {
   ): void {
     this.size += chunk.length;
 
-    // eslint-disable-next-line unicorn/no-null
-    callback(null, chunk);
+    callback(undefined, chunk);
   }
 
   getSize(): number {

@@ -28,7 +28,6 @@ export default class ZipBombProtector extends stream.Transform {
       callback(new Error(`stream exceeded expected size of ${this.expectedBytes}`));
       return;
     }
-    // eslint-disable-next-line unicorn/no-null
-    callback(null, chunk);
+    callback(undefined, chunk);
   }
 }

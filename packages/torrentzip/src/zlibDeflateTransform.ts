@@ -59,6 +59,7 @@ export default class ZlibCompressTransform extends stream.Transform {
   /**
    * Clean up resources when stream.destroy() is called.
    */
+  // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
   override _destroy(err: Error | null, callback: (error: Error | null) => void): void {
     try {
       this.cleanup();
