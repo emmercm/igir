@@ -55,7 +55,7 @@ class EntryReader : public Napi::ObjectWrap<EntryReader> {
 
     /**
      * Returns a promise for a full decompressed chunk, a shorter final chunk,
-     * or null at end-of-stream; rejects native failure, concurrent reads, and reads after close.
+     * or undefined at end-of-stream; rejects native failure, concurrent reads, and reads after close.
      */
     Napi::Value Read(const Napi::CallbackInfo& info);
 

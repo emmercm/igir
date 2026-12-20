@@ -35,7 +35,7 @@ export interface OpenReaderOptions {
 }
 
 interface NativeReader {
-  read: (maxBytes: number) => Promise<Buffer | null>;
+  read: (maxBytes: number) => Promise<Buffer | undefined>;
   // Resolves once the blob is closed
   close: () => Promise<void>;
 }
@@ -102,7 +102,7 @@ function readableFromReader(reader: NativeReader, highWaterMark?: number): strea
   return new stream.Readable({
     highWaterMark,
     async read(): Promise<void> {
-      let chunk: Buffer | null;
+      let chunk: Buffer | undefined;
       try {
         reading = reader.read(this.readableHighWaterMark);
         chunk = await reading;
@@ -119,8 +119,8 @@ function readableFromReader(reader: NativeReader, highWaterMark?: number): strea
       if (this.destroyed) {
         return;
       }
-      if (chunk === null || chunk.length === 0) {
-        // eslint-disable-next-line unicorn/no-null
+      if (chunk === undefined || chunk.length === 0) {
+        // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
         this.push(null);
       } else {
         this.push(chunk);

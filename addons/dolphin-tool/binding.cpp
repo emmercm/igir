@@ -135,13 +135,13 @@ class ReadWorker : public Napi::AsyncWorker {
         source_.reset();
     }
 
-    /** Resolve with the bytes read, or null at the end */
+    /** Resolve with the bytes read, or undefined at the end */
     void OnOK() override {
         // First, so that resolving can't throw past it and leave the reader Ref()'d and reading
         NotifyReader();
         Napi::Env const env = Env();
         if (n_ == 0) {
-            deferred_.Resolve(env.Null());
+            deferred_.Resolve(env.Undefined());
             return;
         }
 #ifdef __EMSCRIPTEN__
@@ -223,7 +223,7 @@ class ReaderBase : public Napi::ObjectWrap<Derived> {
     ReaderBase& operator=(ReaderBase&&) = delete;
 
     /**
-     * read(maxBytes): resolve up to maxBytes bytes, or null at the end. Rejects a read after
+     * read(maxBytes): resolve up to maxBytes bytes, or undefined at the end. Rejects a read after
      * close() or while another read is in flight.
      */
     Napi::Value Read(const Napi::CallbackInfo& info);
@@ -346,7 +346,7 @@ Napi::Value ReaderBase<Derived, Source>::Read(const Napi::CallbackInfo& info) {
     auto const requestedBytes = static_cast<size_t>(requested);
     uint64_t const remaining = source_->Remaining().value_or(requestedBytes);
     if (remaining == 0) {
-        deferred.Resolve(env.Null());
+        deferred.Resolve(env.Undefined());
         return deferred.Promise();
     }
     auto const maxBytes = static_cast<size_t>(std::min<uint64_t>(requestedBytes, remaining));

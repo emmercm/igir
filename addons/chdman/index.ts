@@ -103,7 +103,7 @@ export interface ListGdRomOptions {
 
 // The raw stream-based reader that the native addon returns
 interface NativeTrackReader {
-  read: (maxBytes: number) => Promise<Buffer | null>;
+  read: (maxBytes: number) => Promise<Buffer | undefined>;
   // Resolves once the CHD is closed
   close: () => Promise<void>;
 }
@@ -212,7 +212,7 @@ function readableFromReader(reader: NativeTrackReader, highWaterMark?: number): 
   return new stream.Readable({
     highWaterMark,
     async read(): Promise<void> {
-      let chunk: Buffer | null;
+      let chunk: Buffer | undefined;
       try {
         reading = reader.read(this.readableHighWaterMark);
         chunk = await reading;
@@ -229,8 +229,8 @@ function readableFromReader(reader: NativeTrackReader, highWaterMark?: number): 
       if (this.destroyed) {
         return;
       }
-      if (chunk === null || chunk.length === 0) {
-        // eslint-disable-next-line unicorn/no-null
+      if (chunk === undefined || chunk.length === 0) {
+        // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
         this.push(null);
       } else {
         this.push(chunk);

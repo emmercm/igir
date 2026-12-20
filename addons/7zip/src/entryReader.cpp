@@ -204,7 +204,7 @@ bool EntryReader::TryFinishRead(Napi::Env env, const Napi::Promise::Deferred& de
     if (status == OutputSlot::Status::kEnd) {
         ReleaseLent();
         *finished = true;
-        deferred.Resolve(env.Null());
+        deferred.Resolve(env.Undefined());
         return true;
     }
     // Only the final chunk comes back short
@@ -254,7 +254,7 @@ Napi::Value EntryReader::Read(const Napi::CallbackInfo& info) {
             deferred.Reject(Napi::Error::New(env, "concurrent read not allowed").Value());
         } else if (!constructed_ || !pump_) {
             // The constructor reported a TypeError and returned without starting
-            // anything. Resolving with null here would tell a caller the entry
+            // anything. Resolving with undefined here would tell a caller the entry
             // was empty, which is a different answer, and a silently wrong one.
             finished = true;
             deferred.Reject(Napi::Error::New(env, "the entry reader was never opened").Value());
@@ -427,7 +427,7 @@ Napi::Value EntryReader::Close(const Napi::CallbackInfo& info) {
             // not want it: the end of the stream, not a failure. It has to be
             // resolved here rather than left to the producer, whose notification
             // now only reports its exit.
-            pending->Resolve(env.Null());
+            pending->Resolve(env.Undefined());
             ReleasePending(env);
         }
     } catch (...) {
