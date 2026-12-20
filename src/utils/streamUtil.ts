@@ -38,6 +38,7 @@ export default {
       write: (
         chunk: Buffer<ArrayBuffer>,
         _encoding: BufferEncoding,
+        // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
         callback: (error?: Error | null) => void,
       ): void => {
         void (async (): Promise<void> => {
@@ -105,10 +106,12 @@ export default {
 
     // Catch failures on either stream, including in the source's own destroy()
     // Use a resolve() instead of reject() so we can keep `NodeJS.ErrnoException` typed
+    // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
     const sourceFinished = Promise.withResolvers<NodeJS.ErrnoException | null | undefined>();
     const cleanupSourceFinished = stream.finished(source, (err) => {
       sourceFinished.resolve(err);
     });
+    // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
     const transformFinished = Promise.withResolvers<NodeJS.ErrnoException | null | undefined>();
     const cleanupTransformFinished = stream.finished(transform, (err) => {
       transformFinished.resolve(err);
@@ -239,7 +242,7 @@ export default {
 
         if (bytesRemaining <= 0) {
           // End the stream
-          // eslint-disable-next-line unicorn/no-null
+          // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
           this.push(null);
         }
       },
@@ -262,6 +265,7 @@ export default {
       readable,
       ...transforms,
       output,
+      // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
       (err?: NodeJS.ErrnoException | null): void => {
         if (err) {
           output.destroy(err);

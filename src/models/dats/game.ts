@@ -202,21 +202,21 @@ export default class Game implements GameProps {
 
   @Expose()
   @Type(() => Release)
-  @Transform(({ value }: { value: undefined | Release | Release[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | Release | Release[] }) => value)
   readonly release: Release | Release[];
 
   @Expose({ name: 'rom' })
   @Type(() => ROM)
-  @Transform(({ value }: { value: undefined | ROM | ROM[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | ROM | ROM[] }) => value)
   readonly roms: ROM | ROM[];
 
   @Expose({ name: 'disk' })
   @Type(() => Disk)
-  @Transform(({ value }: { value: undefined | Disk | Disk[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | Disk | Disk[] }) => value)
   readonly disks: Disk | Disk[];
 
   @Expose({ name: 'category' })
-  @Transform(({ value }: { value: undefined | string | string[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | string | string[] }) => value)
   readonly categories: string | string[];
 
   @Expose()
@@ -236,7 +236,7 @@ export default class Game implements GameProps {
 
   @Expose({ name: 'device_ref' })
   @Type(() => DeviceRef)
-  @Transform(({ value }: { value: undefined | DeviceRef | DeviceRef[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | DeviceRef | DeviceRef[] }) => value)
   readonly deviceRef: DeviceRef | DeviceRef[];
 
   @Expose({ name: 'genre' })

@@ -4,7 +4,10 @@ export default {
   async fromReadable(readable: Readable): Promise<Buffer> {
     readable.resume();
 
-    const chunks: Buffer[] = await Array.fromAsync(readable as AsyncIterable<Buffer>);
+    const chunks: Buffer[] = [];
+    for await (const chunk of readable as AsyncIterable<Buffer>) {
+      chunks.push(chunk);
+    }
     return Buffer.concat(chunks);
   },
 

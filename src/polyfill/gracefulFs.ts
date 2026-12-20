@@ -160,7 +160,7 @@ const retryQueue = new RetryQueue();
 type FsMethod = (...args: unknown[]) => unknown;
 type AsyncFsMethod = (...args: unknown[]) => Promise<unknown>;
 
-// eslint-disable-next-line unicorn/prefer-smaller-scope
+// eslint-disable-next-line unicorn/prefer-smaller-scope, unicorn/no-null -- no-null: https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
 type FsResultCallback = (err: NodeJS.ErrnoException | null, ...args: unknown[]) => void;
 
 interface RetryOptions {
@@ -185,6 +185,7 @@ function wrapCallbackMethod<T extends FsMethod>(originalFn: T, options?: RetryOp
     const attempt = (): void => {
       Reflect.apply(originalFn, this, [
         ...methodArgs,
+        // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
         (err: NodeJS.ErrnoException | null, ...resultData: unknown[]): void => {
           attempts++;
 

@@ -27,7 +27,6 @@ export default class FsReadTransform extends stream.Transform {
     this.progress += chunk.length;
     this.fsReadCallback(this.progress);
 
-    // eslint-disable-next-line unicorn/no-null
-    callback(null, chunk);
+    callback(undefined, chunk);
   }
 }

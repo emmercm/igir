@@ -57,7 +57,7 @@ function chunkThen(after: 'end' | 'error' | 'destroy' | 'stall'): stream.Readabl
       setImmediate(() => {
         readable.push(Buffer.from('abc'));
         if (after === 'end') {
-          // eslint-disable-next-line unicorn/no-null
+          // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
           readable.push(null);
         } else if (after === 'error') {
           readable.destroy(new Error('source failed'));
@@ -83,7 +83,7 @@ function endedWithUnreadBuffer(): stream.Readable {
   for (let i = 0; i < 20; i++) {
     readable.push(Buffer.alloc(1024));
   }
-  // eslint-disable-next-line unicorn/no-null
+  // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
   readable.push(null);
   return readable;
 }

@@ -40,7 +40,7 @@ export default {
 
     const readable = new stream.Readable();
     readable.push(data);
-    // eslint-disable-next-line unicorn/no-null
+    // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
     readable.push(null);
     return await this.hashStream(readable, checksumBitmask);
   },
