@@ -73,7 +73,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ env.ref }}
-      - uses: volta-cli/action@615a78f6c83e116339c53b94f3f82b4d6c0b7d18 # v5.0.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - id: npm-cache-dir
         shell: bash
         run: echo "dir=$(npm config get cache)" >> "${GITHUB_OUTPUT}"
@@ -121,9 +121,9 @@ jobs:
           ref: ${{ env.ref }}
       - if: ${{ needs.path-filter.outputs.should-delete-prebuilds == 'true' }}
         uses: ./.github/actions/checkout-submodules
-      - uses: volta-cli/action@615a78f6c83e116339c53b94f3f82b4d6c0b7d18 # v5.0.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version: ${{ matrix.node-version }}
+          mise_toml: ${{ matrix.node-version && format('tools = {{ node = "{0}" }}', matrix.node-version) || '' }}
       - id: npm-cache-dir
         shell: bash
         run: echo "dir=$(npm config get cache)" >> "${GITHUB_OUTPUT}"
@@ -195,9 +195,9 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ env.ref }}
-      - uses: volta-cli/action@615a78f6c83e116339c53b94f3f82b4d6c0b7d18 # v5.0.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version: ${{ matrix.node-version }}
+          mise_toml: ${{ matrix.node-version && format('tools = {{ node = "{0}" }}', matrix.node-version) || '' }}
       - id: npm-cache-dir
         shell: bash
         run: echo "dir=$(npm config get cache)" >> "${GITHUB_OUTPUT}"
@@ -225,7 +225,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ env.ref }}
-      - uses: volta-cli/action@615a78f6c83e116339c53b94f3f82b4d6c0b7d18 # v5.0.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       # Install dependencies so we can check their licenses
       - run: npm ci --ignore-scripts
       - run: |

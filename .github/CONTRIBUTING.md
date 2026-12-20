@@ -23,31 +23,7 @@ If you are experiencing an issues, please submit a detailed [bug report](https:/
 
 Discussions are intended to be low-pressure spaces for questions and collaboration, please feel free to use them openly!
 
-## 📐 Coding standards
-
-Igir is written in [TypeScript](https://www.typescriptlang.org/). Why TypeScript and not something compiled? Mainly because of the maintainer's familiarity, JavaScript's popularity, and JavaScript's ecosystem of available libraries. Much of the more CPU-intensive operations such as calculating checksums is handled by low-level libraries anyway.
-
-TypeScript can have a lot of flaws, though, so here are the tenets that Igir abides by:
-
-- **Version:** the TypeScript version is kept up to date automatically.
-- **`target` and `module`:** is set to the newest version that the minimum Node.js version supports.
-- **Typing:** the use of `any` is disallowed and `unknown` is only used where necessary. There is little point in using TypeScript if you don't require strict typing everywhere.
-- **Erasable syntax:** the TypeScript config is set to allow [erasable syntax](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-8.html) only with the hope that future Node.js versions will support TypeScript without the need for transpiling.
-
-Igir also abides by these Node.js tenets:
-
-- **Current version:** is kept up to date automatically with whatever major LTS version is in [active support](https://endoflife.date/nodejs).
-- **Minimum version:** automated tests will guarantee support with the oldest major LTS version still in [security support](https://endoflife.date/nodejs).
-
-### Code style
-
-Igir uses [ESLint](https://eslint.org/) as its linter and [Prettier](https://prettier.io/) as its style enforcer. Rules have been specifically chosen to increase code consistency, safety, readability, and maintainability.
-
-All code changes must pass the existing ESLint rules. Discussions on adding, removing, and changing ESLint rules should happen outside of pull requests that contain code changes, in their own dedicated pull request or discussion thread (above).
-
-## 🫴 Code contributions
-
-### Environment setup
+## 💻 Environment setup
 
 First, you will want to check out Igir's source code from GitHub:
 
@@ -55,7 +31,7 @@ First, you will want to check out Igir's source code from GitHub:
 git clone --recurse-submodules https://github.com/emmercm/igir.git
 ```
 
-Igir is written in TypeScript for the Node.js runtime. The current version of Node.js that Igir uses is defined under the `"volta"` object in the `package.json` file. After [installing](https://docs.volta.sh/guide/getting-started), Volta will make sure you're always using the correct Node.js version.
+Igir is written in TypeScript for the Node.js runtime. The current version of Node.js that Igir uses is defined in the `mise.toml` file. After [installing](https://mise.jdx.dev/getting-started.html) and [activating](https://mise.jdx.dev/getting-started.html#activate-mise) mise, run `mise install` and mise will make sure you're always using the correct Node.js version.
 
 Third-party dependencies are managed and easily installed with [npm](https://docs.npmjs.com/about-npm):
 
@@ -97,23 +73,35 @@ Igir uses [MkDocs](https://www.mkdocs.org/) to turn Markdown files into a docume
 
 Appropriate updates must be made to all relevant documentation pages if functionality is added, removed, or changed.
 
+## 📐 Coding standards
+
+Igir is written in [TypeScript](https://www.typescriptlang.org/). Why TypeScript and not something compiled? Mainly because of the maintainer's familiarity, JavaScript's popularity, and JavaScript's ecosystem of available libraries. Much of the more CPU-intensive operations such as calculating checksums is handled by low-level libraries anyway.
+
+TypeScript can have a lot of flaws, though, so here are the tenets that Igir abides by:
+
+- **Version:** the TypeScript version is kept up to date automatically.
+- **`target` and `module`:** is set to the newest version that the minimum Node.js version supports.
+- **Typing:** the use of `any` is disallowed and `unknown` is only used where necessary. There is little point in using TypeScript if you don't require strict typing everywhere.
+- **Erasable syntax:** the TypeScript config is set to allow [erasable syntax](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-8.html) only with the hope that future Node.js versions will support TypeScript without the need for transpiling.
+
+Igir also abides by these Node.js tenets:
+
+- **Current version:** is kept up to date automatically with whatever major LTS version is in [active support](https://endoflife.date/nodejs).
+- **Minimum version:** automated tests will guarantee support with the oldest major LTS version still in [security support](https://endoflife.date/nodejs).
+
+### Code style
+
+Igir uses [ESLint](https://eslint.org/) as its linter and [Prettier](https://prettier.io/) as its style enforcer. Rules have been specifically chosen to increase code consistency, safety, readability, and maintainability.
+
+All code changes must pass the existing ESLint rules. Discussions on adding, removing, and changing ESLint rules should happen outside of pull requests that contain code changes, in their own dedicated pull request or discussion thread (above).
+
+## 🫴 Code contributions
+
 ### Git commit messages
 
 Igir is configured to squash-merge all pull requests, such that only the pull request title ends up in the commit history of the main branch. This means that individual commit messages are less important, and it puts more emphasis on quality pull request titles & descriptions.
 
 That said, quality commit messages help future maintainers understand past intentions. Please use your best judgement on descriptive, clear, and concise commit messages.
-
-### Pull request checklist
-
-Here are steps that should be completed before submitting a pull request:
-
-- [ ] Validate your change works as expected locally by running Igir (not just the unit tests)
-- [ ] Unit tests have been added to cover your change
-- [ ] `npm test` has been run locally for your change, to validate:
-  - Your added and changed tests are passing
-  - Your added and changed code adheres to the linter settings
-- [ ] Appropriate docs have been added or changed for your change
-- [ ] Your branch has no conflicts with the main (destination) branch
 
 ### Pull requests
 
@@ -122,10 +110,38 @@ To contribute code changes, you will need to:
 1. [Fork the repository](https://github.com/emmercm/igir/fork)
 2. Create a new branch in your copy of the repository
 3. Make any intended changes
-4. Complete the above pull request checklist
+4. Complete the pull request checklist below
 5. [Create a pull request](https://github.com/emmercm/igir/compare), complete with a meaningful title and description
 6. Ensure that all GitHub status checks are passing, otherwise address the related issue(s)
    1. Running tests in GitHub may require maintainer approval
+
+### Pull request checklist
+
+Here are steps that should be completed before submitting a pull request:
+
+- [ ] Your pull request contains only one distinct change (see [pull request scope](#pull-request-scope) below)
+- [ ] Validate your change works as expected locally by running Igir (not just the unit tests)
+- [ ] Unit tests have been added to cover your change
+- [ ] `npm test` has been run locally for your change, to validate:
+  - Your added and changed tests are passing
+  - Your added and changed code adheres to the linter settings
+- [ ] Appropriate docs have been added or changed for your change
+- [ ] Your branch has no conflicts with the main (destination) branch
+
+### Pull request scope
+
+Each pull request should make exactly one standalone change. If you have multiple distinct changes (e.g. a bug fix, a new feature, and a refactor), please submit them as separate pull requests, even if you discovered them together.
+
+Smaller, focused pull requests are easier to review thoroughly, and they let each change be reviewed and approved on its own merits. Straightforward changes can then be merged right away, while changes that need more discussion or iteration won't hold them up.
+
+Some guidelines for scoping pull requests:
+
+- **One concern per pull request:** a pull request should fix one bug, add one feature, or perform one refactor. Its title should be able to describe the entire change.
+- **Separate refactors from behavior changes:** moving, renaming, or restructuring code should happen in its own pull request, separate from bug fixes and features. Tiny, local cleanups related to your change are fine to include.
+- **Avoid unrelated changes:** don't include drive-by formatting, dependency updates, or fixes to unrelated code.
+- **Include what makes the change complete:** each pull request should still include its related tests and docs, and it should leave Igir in a working state.
+- **Call out dependencies:** if one of your pull requests depends on another, mention it in the pull request description.
+- **Discuss large changes first:** if a change is large or affects Igir's design, please open an [issue](https://github.com/emmercm/igir/issues) or [discussion](https://github.com/emmercm/igir/discussions) before writing the code, so we can agree on an approach and how to split it up.
 
 ## ⚖️ License
 

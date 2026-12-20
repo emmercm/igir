@@ -25,9 +25,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/checkout-submodules
-      - uses: volta-cli/action@615a78f6c83e116339c53b94f3f82b4d6c0b7d18 # v5.0.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          registry-url: 'https://registry.npmjs.org'
+          cache: false
       - run: npm ci
       - id: publish
         name: npm publish
