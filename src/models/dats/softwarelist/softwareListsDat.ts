@@ -15,7 +15,7 @@ export interface SoftwareListsDATProps extends DATProps {
 export default class SoftwareListsDAT extends DAT implements SoftwareListsDATProps {
   @Expose()
   @Type(() => SoftwareListDAT)
-  @Transform(({ value }: { value: undefined | SoftwareListDAT | SoftwareListDAT[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | SoftwareListDAT | SoftwareListDAT[] }) => value)
   readonly softwarelist?: SoftwareListDAT | SoftwareListDAT[];
 
   constructor(props?: SoftwareListsDATProps) {

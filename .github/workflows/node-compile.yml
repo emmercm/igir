@@ -48,6 +48,7 @@ jobs:
               - 'index.ts'
               - 'package*.json'
               - 'tsconfig.json'
+              - 'tsconfig.bun.json'
 
   node-compile:
     name: node-compile (${{ matrix.os }}, ${{ matrix.docker_arch || matrix.go_arch || 'default' }})

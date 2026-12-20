@@ -55,7 +55,7 @@ interface SevenZipNativeEntry extends Omit<SevenZipEntry, 'crc32'> {
  * The addon's pull reader.
  */
 interface NativeEntryReader {
-  read: () => Promise<Buffer | null>;
+  read: () => Promise<Buffer | undefined>;
   // Resolves once every file the archive opened is closed
   close: () => Promise<void>;
 }
@@ -208,7 +208,7 @@ function readableFromReader(
   return new stream.Readable({
     highWaterMark,
     async read(): Promise<void> {
-      let chunk: Buffer | null;
+      let chunk: Buffer | undefined;
       try {
         reader ??= openReader(this.readableHighWaterMark);
         reading = reader.read();
@@ -226,8 +226,8 @@ function readableFromReader(
       if (this.destroyed) {
         return;
       }
-      if (chunk === null || chunk.length === 0) {
-        // eslint-disable-next-line unicorn/no-null
+      if (chunk === undefined || chunk.length === 0) {
+        // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
         this.push(null);
       } else {
         this.push(chunk);

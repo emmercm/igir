@@ -230,7 +230,7 @@ test.each([
         const readable = new stream.Readable({
           read(): void {
             this.push(Buffer.allocUnsafe(0));
-            // eslint-disable-next-line unicorn/no-null
+            // eslint-disable-next-line unicorn/no-null -- https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4110
             this.push(null);
           },
         });

@@ -158,8 +158,8 @@ export default class TZWriter {
 
   private localFileHeader(
     filename: string,
-    uncompressedCrc32?: number,
-    compressedSize?: number,
+    uncompressedCrc32 = 0,
+    compressedSize = 0,
     uncompressedSize?: number,
   ): Buffer<ArrayBuffer> {
     const isCp437 = CP437Encoder.canEncode(filename);
@@ -194,12 +194,12 @@ export default class TZWriter {
       buffer.writeUInt16LE(0, 12); // file last modification date
     }
 
-    buffer.writeUInt32LE(uncompressedCrc32 ?? 0, 14);
-    if ((compressedSize ?? 0) >= 0xff_ff_ff_ff || (uncompressedSize ?? 0) >= 0xff_ff_ff_ff) {
+    buffer.writeUInt32LE(uncompressedCrc32, 14);
+    if (compressedSize >= 0xff_ff_ff_ff || (uncompressedSize ?? 0) >= 0xff_ff_ff_ff) {
       buffer.writeUInt32LE(0xff_ff_ff_ff, 18);
       buffer.writeUInt32LE(0xff_ff_ff_ff, 22);
     } else {
-      buffer.writeUInt32LE(compressedSize ?? 0, 18);
+      buffer.writeUInt32LE(compressedSize, 18);
       buffer.writeUInt32LE(uncompressedSize ?? 0, 22);
     }
     buffer.writeUint16LE(encodedFilename.length, 26); // file name length

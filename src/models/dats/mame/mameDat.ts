@@ -26,13 +26,13 @@ export default class MameDAT extends DAT implements MameDATProps {
 
   @Expose()
   @Type(() => Game)
-  @Transform(({ value }: { value: undefined | Game | Game[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | Game | Game[] }) => value)
   readonly machine?: Game | Game[];
 
   // NOTE(cemmer): this is non-standard, but some DATs such as 'mame2003-plus-libretro' use it
   @Expose()
   @Type(() => Game)
-  @Transform(({ value }: { value: undefined | Game | Game[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | Game | Game[] }) => value)
   readonly game?: Game | Game[];
 
   constructor(props?: MameDATProps) {

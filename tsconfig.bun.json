@@ -1,0 +1,11 @@
+{
+  // Bun's types redeclare Node.js and web globals, which can give a false positive that newer APIs
+  // exist when they actually don't
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["@types/node", "@types/bun"]
+  },
+  "include": ["scripts/compile.ts"],
+  "exclude": []
+}

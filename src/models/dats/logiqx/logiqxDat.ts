@@ -23,13 +23,13 @@ export default class LogiqxDAT extends DAT implements LogiqxDATProps {
 
   @Expose()
   @Type(() => Game)
-  @Transform(({ value }: { value: undefined | Game | Game[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | Game | Game[] }) => value)
   readonly game?: Game | Game[];
 
   // NOTE(cemmer): this is not Logiqx DTD-compliant, but it's what pleasuredome Datfiles use
   @Expose()
   @Type(() => Game)
-  @Transform(({ value }: { value: undefined | Game | Game[] }) => value ?? [])
+  @Transform(({ value = [] }: { value: undefined | Game | Game[] }) => value)
   readonly machine?: Game | Game[];
 
   constructor(props?: LogiqxDATProps) {

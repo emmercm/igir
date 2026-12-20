@@ -113,5 +113,12 @@
     // "skipDefaultLibCheck": true,                      /* Skip type checking .d.ts files that are included with TypeScript. */
     "skipLibCheck": true                                 /* Skip type checking all .d.ts files. */
   },
-  "exclude": ["addons/*/deps/**", "coverage/**", "dist/**", "site/**"]
+  "exclude": [
+    "addons/*/deps/**",
+    "coverage/**",
+    "dist/**",
+    "site/**",
+    // Type-checked by tsconfig.bun.json, so Bun's globals don't leak into Node.js code
+    "scripts/compile.ts"
+  ]
 }

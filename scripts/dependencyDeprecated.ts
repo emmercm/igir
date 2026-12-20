@@ -38,19 +38,19 @@ function formatAge(date: Date): string {
   if (totalDays >= 365) {
     const years = Math.floor(totalDays / 365);
     const months = Math.floor((totalDays % 365) / 30);
-    const parts = [`${years} year${years === 1 ? '' : 's'}`];
-    if (months > 0) {
-      parts.push(`${months} month${months === 1 ? '' : 's'}`);
-    }
+    const parts = [
+      `${years} year${years === 1 ? '' : 's'}`,
+      ...(months > 0 ? [`${months} month${months === 1 ? '' : 's'}`] : []),
+    ];
     return `${parts.join(' ')} ago`;
   }
   if (totalDays >= 30) {
     const months = Math.floor(totalDays / 30);
     const days = totalDays % 30;
-    const parts = [`${months} month${months === 1 ? '' : 's'}`];
-    if (days > 0) {
-      parts.push(`${days} day${days === 1 ? '' : 's'}`);
-    }
+    const parts = [
+      `${months} month${months === 1 ? '' : 's'}`,
+      ...(days > 0 ? [`${days} day${days === 1 ? '' : 's'}`] : []),
+    ];
     return `${parts.join(' ')} ago`;
   }
   return `${totalDays} day${totalDays === 1 ? '' : 's'} ago`;
