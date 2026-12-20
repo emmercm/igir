@@ -39,13 +39,22 @@ if (await FsUtil.exists(output)) {
   await FsUtil.rm(output);
 }
 
-logger.info("Bundling with 'bun build --compile' ...");
+// AOT compilation can only target the platform and Bun build (including baseline) that is running it
+if (argv.platform !== process.platform || argv.arch !== process.arch) {
+  throw new IgirException(
+    `'bun compile' can't cross-compile from ${process.platform}-${process.arch} to ${argv.platform}-${argv.arch}`,
+  );
+}
+
+logger.info("Compiling with 'bun compile' ...");
 const bunBuildConfig = {
   entrypoints: ['index.ts'],
   compile: {
     outfile: output,
     target:
       `bun-${argv.platform}-${argv.arch}${argv.arch === 'x64' ? '-baseline' : ''}` as Bun.Build.CompileTarget,
+    aot: true,
+    trim: true,
     autoloadDotenv: false,
     autoloadBunfig: false,
     windows: {
@@ -100,11 +109,14 @@ const bunBuildConfig = {
 
           // Rewrite addons' WebAssembly `require('...cjs')` fallbacks into a throw so Bun
           // doesn't bundle their Emscripten glue, which locates its `.wasm` relative to
-          // `__dirname`. The executable always embeds its target's prebuild instead.
+          // `__dirname`. The executable always embeds its target's prebuild instead. The throw
+          // lives in a declared function, rather than an inline IIFE, because 'bun compile''s
+          // type check follows an IIFE's body and reports the code after it as unreachable.
+          const wasmRequire = /require\(\s*[`'"]([^`'"]+[/\\]wasm[/\\][^`'"]+\.cjs)[`'"]\s*\)/g;
+          const isWasmRewritten = source.match(wasmRequire) !== null;
           source = source.replaceAll(
-            /require\(\s*[`'"]([^`'"]+[/\\]wasm[/\\][^`'"]+\.cjs)[`'"]\s*\)/g,
-            (_match, spec: string) =>
-              `(() => { throw new Error(${JSON.stringify(`the WebAssembly build '${spec}' isn't bundled`)}); })()`,
+            wasmRequire,
+            (_match, spec: string) => `__unbundledWasm(${JSON.stringify(spec)})`,
           );
 
           // Detect `const NAME = path.dirname(require.resolve('PKG/package.json'))`
@@ -163,7 +175,7 @@ const bunBuildConfig = {
 
           // Nothing rewritten: hand the source back unchanged so other plugins
           // (and Bun's default loader) see the file as it was on disk.
-          if (imports.size === 0) {
+          if (imports.size === 0 && !isWasmRewritten) {
             return { contents: source, loader: 'ts' };
           }
 
@@ -184,6 +196,11 @@ const bunBuildConfig = {
               ? `import * as ${id} from ${JSON.stringify(specifier)};`
               : `import ${id} from ${JSON.stringify(specifier)}${attribute[kind]};`,
           );
+          if (isWasmRewritten) {
+            importLines.push(
+              "function __unbundledWasm(spec: string): unknown { throw new Error(`the WebAssembly build '${spec}' isn't bundled`); }",
+            );
+          }
           return { contents: `${importLines.join('\n')}\n${source}`, loader: 'ts' };
         });
       },
@@ -198,7 +215,7 @@ if (!result.success) {
   for (const log of result.logs) {
     logger.error(`${log.level}: ${log.message}`);
   }
-  throw new IgirException("'bun build --compile' failed");
+  throw new IgirException("'bun compile' failed");
 }
 
 if (!(await FsUtil.exists(output))) {
