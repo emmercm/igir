@@ -75,7 +75,7 @@
   "dependencies": {
     "@emnapi/runtime": "1.11.3",
     "@fast-csv/format": "5.0.8",
-    "@fast-csv/parse": "5.0.8",
+    "@fast-csv/parse": "6.0.0",
     "@gplane/cue": "0.2.0",
     "@openpgp/unbzip2-stream": "2.1.0",
     "async": "3.2.6",
