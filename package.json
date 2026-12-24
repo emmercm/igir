@@ -92,7 +92,7 @@
     "reflect-metadata": "0.2.2",
     "semver": "7.8.6",
     "simple-statistics": "8.0.0",
-    "strip-ansi": "7.2.0",
+    "strip-ansi": "8.0.0",
     "tar": "8.1.8",
     "terminal-link": "5.0.0",
     "terminal-size": "4.0.1",
