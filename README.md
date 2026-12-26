@@ -220,7 +220,7 @@ ROM filtering options:
       --no-unlicensed          Filter out unlicensed ROMs, opposite of --only-unlicensed
                                                                                      [boolean]
       --only-retail            Filter to only retail releases, enabling all the following "no"
-                               options                                               [boolean]
+                               options. Opposite of --no-retail                      [boolean]
       --no-debug               Filter out debug ROMs, opposite of --only-debug       [boolean]
       --no-demo                Filter out demo ROMs, opposite of --only-demo         [boolean]
       --no-beta                Filter out beta ROMs, opposite of --only-beta         [boolean]
