@@ -888,11 +888,22 @@ export default class ArgumentsParser {
           hidden: true,
         });
     }
+
     yargsParser.option('only-retail', {
       group: groupRomFiltering,
-      description: 'Filter to only retail releases, enabling all the following "no" options',
+      description:
+        'Filter to only retail releases, enabling all the following "no" options. Opposite of --no-retail',
       type: 'boolean',
+      conflicts: ['no-retail'],
     });
+
+    yargsParser.option('no-retail', {
+      group: groupRomFiltering,
+      type: 'boolean',
+      conflicts: ['only-retail'],
+      hidden: true,
+    });
+
     for (const [key, description] of [
       ['debug', 'debug ROMs'],
       ['demo', 'demo ROMs'],

@@ -4274,6 +4274,33 @@ describe('options', () => {
     ).toEqual(false);
   });
 
+  it('should parse "no-retail"', () => {
+    expect(
+      argumentsParser.parse([...dummyCommandAndRequiredArgs, '--no-retail']).getNoRetail(),
+    ).toEqual(true);
+    expect(
+      argumentsParser.parse([...dummyCommandAndRequiredArgs, '--no-retail', 'true']).getNoRetail(),
+    ).toEqual(true);
+    expect(
+      argumentsParser.parse([...dummyCommandAndRequiredArgs, '--no-retail', 'false']).getNoRetail(),
+    ).toEqual(false);
+    expect(
+      argumentsParser
+        .parse([...dummyCommandAndRequiredArgs, '--no-retail', '--no-retail'])
+        .getNoRetail(),
+    ).toEqual(true);
+    expect(
+      argumentsParser
+        .parse([...dummyCommandAndRequiredArgs, '--no-retail', 'false', '--no-retail', 'true'])
+        .getNoRetail(),
+    ).toEqual(true);
+    expect(
+      argumentsParser
+        .parse([...dummyCommandAndRequiredArgs, '--no-retail', 'true', '--no-retail', 'false'])
+        .getNoRetail(),
+    ).toEqual(false);
+  });
+
   it('should parse "only-retail"', () => {
     expect(
       argumentsParser.parse([...dummyCommandAndRequiredArgs, '--only-retail']).getOnlyRetail(),

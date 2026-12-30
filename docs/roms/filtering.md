@@ -294,6 +294,12 @@ Enables all the following `--no-*` options, as well as filtering out games that 
   R-Type DX (U) [C][t2]
   ```
 
+The reverse of this is also available, to filter out all retail games as described above.
+
+```text
+--no-retail
+```
+
 ## Debug
 
 ```text
